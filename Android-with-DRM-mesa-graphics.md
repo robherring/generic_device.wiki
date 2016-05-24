@@ -37,9 +37,9 @@ Build dt.img and boot.img (details [here](https://github.com/96boards/documentat
 
 
 ### Build Android
-The build is AOSP M plus mainline mesa and libdrm and modifications to drm_gralloc and drm_hwcomposer. 
+The build is AOSP master plus mainline mesa and libdrm, gbm_gralloc, and modified drm_hwcomposer. 
 
-- `repo init -u https://android.googlesource.com/platform/manifest -b android-6.0.0_r1`
+- `repo init -u https://android.googlesource.com/platform/manifest -b master`
 - `cd .repo`
 - `git clone https://github.com/robherring/android_manifest.git -b android-6.0 local_manifests`
 - `cd ..`
