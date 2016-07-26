@@ -1,11 +1,18 @@
-Instructions for building Android M using mesa/DRM graphics stack. Currently supported are freedreno on Dragonboard 410c and Nexus 7 2013 (flo) and virtio-gpu on QEMU (x86_64 KVM, arm TCG and arm64 TCG).
+This device repo is a prototype to make a configurable device using kconfig language. The goal is to support multiple platforms with a single build while also being able to customize the build for a specific platform. Most of the platforms are using open source DRM/Mesa graphics stack.
+
+Currently supported platforms:
+- Qualcomm Dragonboard 410c (arm64, freedreno)
+- Nexus 7 2013 aka flo (arm, freedreno) 
+- Raspberry Pi 3 (arm, vc4)
+- HiSilicon HiKey (in progress)
+- QEMU (x86, arm, and arm64; virtio-gpu)
 
 ### Install dependent packages
 This is for ubuntu and assuming your machine is already setup for building the kernel and QEMU.
 
 `sudo apt-get install libgbm-dev libsdl2-dev libgtk-3-dev libgles2-mesa-dev libpixman-1-dev libtool autoconf libepoxy-dev xutils-dev`
 
-### Build virglrenderer
+### Build virglrenderer (for QEMU)
 
 - `git clone git://people.freedesktop.org/~airlied/virglrenderer`
 - `./autogen.sh`
