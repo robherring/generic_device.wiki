@@ -1,7 +1,7 @@
-Instructions for building Android M using mesa/DRM graphics stack. Currently supported are freedreno on Dragonboard 410c and virtio-gpu on QEMU (x86 KVM and arm64 TCG).
+Instructions for building Android M using mesa/DRM graphics stack. Currently supported are freedreno on Dragonboard 410c and Nexus 7 2013 (flo) and virtio-gpu on QEMU (x86_64 KVM, arm TCG and arm64 TCG).
 
 ### Install dependent packages
-This is for ubuntu and assuming your machine is already setup for building kernel and QEMU.
+This is for ubuntu and assuming your machine is already setup for building the kernel and QEMU.
 
 `sudo apt-get install libgbm-dev libsdl2-dev libgtk-3-dev libgles2-mesa-dev libpixman-1-dev libtool autoconf libepoxy-dev xutils-dev`
 
@@ -26,7 +26,7 @@ QEMU:
 - For x86, build with android_defconfig. For arm64, build with ranchu_defconfig
 
 Dragonboard 410c:
-- Get http://git.linaro.org/landing-teams/working/qualcomm/kernel.git release/qcomlt-4.3
+- Get http://git.linaro.org/landing-teams/working/qualcomm/kernel.git release/qcomlt-4.4
 - Build defconfig + distro.config fragment + enable Android drivers
 - `make defconfig distro.config; make menuconfig`
 - `make`
@@ -93,7 +93,7 @@ fi
 	-device virtio-blk-pci,drive=cache \
 	-drive index=2,if=none,id=userdata,file=userdata.raw \
 	-device virtio-blk-pci,drive=userdata \
-	-netdev user,id=mynet -device virtio-net-pci,netdev=mynet \
+	-netdev user,id=mynet,hostfwd=tcp::5550-:5555 -device virtio-net-pci,netdev=mynet \
 	-device virtio-gpu-pci,virgl -display gtk,gl=on \
 	-device virtio-mouse-pci -device virtio-keyboard-pci \
 	-d guest_errors \
