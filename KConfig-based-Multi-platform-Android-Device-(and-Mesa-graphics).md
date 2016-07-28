@@ -4,7 +4,7 @@ Currently supported platforms:
 - Qualcomm Dragonboard 410c (arm64, freedreno)
 - Nexus 7 2013 aka flo (arm, freedreno) 
 - Raspberry Pi 3 (arm, vc4)
-- HiSilicon HiKey (in progress)
+- HiSilicon HiKey (arm64, mali binary)
 - QEMU (x86, arm, and arm64; virtio-gpu)
 
 ### Install dependent packages
