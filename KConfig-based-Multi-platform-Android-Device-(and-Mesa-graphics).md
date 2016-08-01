@@ -16,7 +16,6 @@ This is for ubuntu and assuming your machine is already setup for building the k
 
 - `git clone git://people.freedesktop.org/~airlied/virglrenderer`
 - `./autogen.sh`
-- HACK: Remove the line with CODE_COVERAGE_RULES in generated Makefile. Alternatively, install the necessary dependency.
 - `make`
 - `sudo make install`
 
