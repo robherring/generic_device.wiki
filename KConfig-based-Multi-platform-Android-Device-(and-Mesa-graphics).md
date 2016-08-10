@@ -50,14 +50,14 @@ The build is AOSP master plus mainline mesa and libdrm, gbm_gralloc, and modifie
 - `git clone https://github.com/robherring/android_manifest.git -b android-6.0 local_manifests`
 - `cd ..`
 - `repo sync -j10`
-- `source build/envsetup.sh`
-- `lunch` Select linaro_arm64-userdebug or linaro_x86_64-userdebug
 - Configure the device using kconfig:
  - `cd device/linaro/generic`
  - `make menuconfig` or `make defconfig`
  - `make all`
  - `cd ../../..`
-- Copy Adreno firmware files a300_pfp.fw and a300_pm4.fw to device/linaro/generic
+- `source build/envsetup.sh`
+- `lunch` Select linaro_arm64-userdebug or linaro_x86_64-userdebug
+- [Freedreno only] Copy Adreno firmware files a300_pfp.fw and a300_pm4.fw to device/linaro/generic
 - `make -j8`
 
 ### Run QEMU
