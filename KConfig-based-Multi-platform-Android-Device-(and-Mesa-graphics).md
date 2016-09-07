@@ -7,14 +7,15 @@ Currently supported platforms:
 - HiSilicon HiKey (arm64, mali binary)
 - QEMU (x86, arm, and arm64; virtio-gpu)
 
-### Install dependent packages
+## Install dependent packages
 This is for ubuntu and assuming your machine is already setup for building the kernel and QEMU.
 
 `sudo apt-get install libgbm-dev libsdl2-dev libgtk-3-dev libgles2-mesa-dev libpixman-1-dev libtool autoconf libepoxy-dev xutils-dev`
 
-### Build virglrenderer (for QEMU)
+## QEMU setup
+### Build virglrenderer
 
-- `git clone git://people.freedesktop.org/~airlied/virglrenderer`
+- `git clone git://anongit.freedesktop.org/virglrenderer`
 - `./autogen.sh`
 - `make`
 - `sudo make install`
@@ -26,23 +27,39 @@ This is for ubuntu and assuming your machine is already setup for building the k
 - `./configure --target-list=aarch64-softmmu,x86_64-softmmu --enable-gtk --with-gtkabi=3.0 --enable-kvm`
 - `make`
 
-### Build kernel
-QEMU:
+## Build kernel
+### QEMU
 - Get http://git.linaro.org/people/rob.herring/linux.git android-4.4
 - For x86, build with android_defconfig. For arm64, build with ranchu_defconfig
 
-Dragonboard 410c:
+### Dragonboard 410c:
 - Get http://git.linaro.org/landing-teams/working/qualcomm/kernel.git release/qcomlt-4.4
 - Build defconfig + distro.config fragment + enable Android drivers
+- Fix-up the dts file:
+```
+diff --git a/arch/arm64/boot/dts/qcom/apq8016-sbc.dts b/arch/arm64/boot/dts/qcom/apq8016-sbc.dts
+index 825f489..74862e5 100644
+--- a/arch/arm64/boot/dts/qcom/apq8016-sbc.dts
++++ b/arch/arm64/boot/dts/qcom/apq8016-sbc.dts
+@@ -18,4 +18,6 @@
+ / {
+        model = "Qualcomm Technologies, Inc. APQ 8016 SBC";
+        compatible = "qcom,apq8016-sbc", "qcom,apq8016", "qcom,sbc";
++       qcom,msm-id = <247 0>;
++       qcom,board-id = <0x10018 0>;
+ };
+```
+
 - `make defconfig distro.config; make menuconfig`
-- `make`
+- `make Image.gz dtbs`
+- `cat $KBUILD_OUTPUT/arch/arm64/boot/Image.gz $KBUILD_OUTPUT/arch/arm64/boot/dts/qcom/apq8016-sbc.dtb > Image.gz-dtb`
+- `mkbootimg --kernel Image.gz-dtb --ramdisk $PATH_TO_ANDROID/out/target/product/linaro_arm64/ramdisk.img --output boot-db410c.img --pagesize 2048 --base 0x80000000 --cmdline 'rw console=ttyMSM0,115200n8'`
 
-Build dt.img and boot.img (details [here](https://github.com/96boards/documentation/wiki/Dragonboard-410c-Boot-Image) ):
+### Raspberry Pi
+TODO
+Using "vendor" kernel
 
-`skales/mkbootimg --kernel $KBUILD_OUTPUT/arch/arm64/boot/Image --ramdisk $PATH_TO_ANDROID/out/target/product/linaro_arm64/ramdisk.img --output boot-db410c.img --dt dt.img --pagesize 2048 --base 0x80000000 --cmdline 'rw console=ttyMSM0,115200n8'`
-
-
-### Build Android
+## Build Android
 The build is AOSP master plus mainline mesa and libdrm, gbm_gralloc, and modified drm_hwcomposer. 
 
 - `repo init -u https://android.googlesource.com/platform/manifest -b master`
@@ -60,7 +77,7 @@ The build is AOSP master plus mainline mesa and libdrm, gbm_gralloc, and modifie
 - [Freedreno only] Copy Adreno firmware files a300_pfp.fw and a300_pm4.fw to device/linaro/generic
 - `make -j8`
 
-### Run QEMU
+## Run QEMU
 This is the script I use:
 
 ```
