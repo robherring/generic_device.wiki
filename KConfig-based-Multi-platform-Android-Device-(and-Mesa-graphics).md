@@ -28,13 +28,43 @@ This is for ubuntu and assuming your machine is already setup for building the k
 - `make`
 
 ## Build kernel
-### QEMU
-- Get http://git.linaro.org/people/rob.herring/linux.git android-4.4
-- For x86, build with android_defconfig. For arm64, build with ranchu_defconfig
+### QEMU x86
+QEMU works with 4.7+ mainline kernels. For 4.7, the Android config fragments from 4.8+ are needed (or just use 4.8).
+
+- `make defconfig kvmconfig android-base.config android-recommended.config`
+- Enable additional config options:
+```
+CONFIG_DEFAULT_SECURITY_SELINUX=y
+CONFIG_DRM_VIRTIO_GPU=y
+CONFIG_SECCOMP=y
+CONFIG_SW_SYNC=y
+CONFIG_SYNC_FILE=y
+```
+- `make bzImage`
 
 ### Dragonboard 410c:
-- Get http://git.linaro.org/landing-teams/working/qualcomm/kernel.git release/qcomlt-4.4
-- Build defconfig + distro.config fragment + enable Android drivers
+- Get http://git.linaro.org/landing-teams/working/qualcomm/kernel.git integration-linux-qcomlt
+- `make ARCH=arm64 defconfig android-base.config android-recommended.config`
+- Enable additional config options (TEMP: patches sent upstream):
+```
+CONFIG_DEFAULT_SECURITY_SELINUX=y
+CONFIG_DRM_VIRTIO_GPU=y
+CONFIG_SECCOMP=y
+CONFIG_SW_SYNC=y
+CONFIG_SYNC_FILE=y
+CONFIG_VIRTUALIZATION=y
+CONFIG_HYPERVISOR_GUEST=y
+CONFIG_PARAVIRT=y
+CONFIG_KVM_GUEST=y
+CONFIG_VIRTIO=y
+CONFIG_VIRTIO_PCI=y
+CONFIG_VIRTIO_BLK=y
+CONFIG_VIRTIO_CONSOLE=y
+CONFIG_VIRTIO_NET=y
+CONFIG_SCSI_LOWLEVEL=y
+CONFIG_SCSI_VIRTIO=y
+CONFIG_VIRTIO_INPUT=y
+```
 - Fix-up the dts file:
 ```
 diff --git a/arch/arm64/boot/dts/qcom/apq8016-sbc.dts b/arch/arm64/boot/dts/qcom/apq8016-sbc.dts
@@ -50,7 +80,6 @@ index 825f489..74862e5 100644
  };
 ```
 
-- `make defconfig distro.config; make menuconfig`
 - `make Image.gz dtbs`
 - `cat $KBUILD_OUTPUT/arch/arm64/boot/Image.gz $KBUILD_OUTPUT/arch/arm64/boot/dts/qcom/apq8016-sbc.dtb > Image.gz-dtb`
 - `mkbootimg --kernel Image.gz-dtb --ramdisk $PATH_TO_ANDROID/out/target/product/linaro_arm64/ramdisk.img --output boot-db410c.img --pagesize 2048 --base 0x80000000 --cmdline 'rw console=ttyMSM0,115200n8'`
