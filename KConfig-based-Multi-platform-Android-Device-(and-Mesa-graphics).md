@@ -80,7 +80,7 @@ index 825f489..74862e5 100644
  };
 ```
 
-- `make Image.gz dtbs`
+- `make ARCH=arm64 Image.gz dtbs`
 - `cat $KBUILD_OUTPUT/arch/arm64/boot/Image.gz $KBUILD_OUTPUT/arch/arm64/boot/dts/qcom/apq8016-sbc.dtb > Image.gz-dtb`
 - `mkbootimg --kernel Image.gz-dtb --ramdisk $PATH_TO_ANDROID/out/target/product/linaro_arm64/ramdisk.img --output boot-db410c.img --pagesize 2048 --base 0x80000000 --cmdline 'rw console=ttyMSM0,115200n8'`
 
