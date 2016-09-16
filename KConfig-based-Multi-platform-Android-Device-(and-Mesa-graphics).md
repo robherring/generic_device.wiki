@@ -95,7 +95,7 @@ The build is AOSP master plus mainline mesa and libdrm, gbm_gralloc, and modifie
 
 - `repo init -u https://android.googlesource.com/platform/manifest -b master`
 - `cd .repo`
-- `git clone https://github.com/robherring/android_manifest.git -b android-6.0 local_manifests`
+- `git clone https://github.com/robherring/android_manifest.git -b master local_manifests`
 - `cd ..`
 - `repo sync -j10`
 - Configure the device using kconfig:
