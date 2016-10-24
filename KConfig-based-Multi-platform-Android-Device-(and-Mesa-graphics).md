@@ -98,6 +98,11 @@ The build is AOSP master plus mainline mesa and libdrm, gbm_gralloc, and modifie
 - `git clone https://github.com/robherring/android_manifest.git -b master local_manifests`
 - `cd ..`
 - `repo sync -j10`
+- Add libsync changes (until merged to master)
+ - `cd system/core`
+ - `git pull https://android.googlesource.com/platform/system/core refs/changes/98/256898/2`
+ - Commit changes
+ - `cd ../..`
 - Configure the device using kconfig:
  - `cd device/linaro/generic`
  - `make menuconfig` or `make defconfig`
