@@ -10,12 +10,13 @@ Currently supported platforms:
 ## Install dependent packages
 This is for ubuntu and assuming your machine is already setup for building the kernel and QEMU.
 
-`sudo apt-get install libgbm-dev libsdl2-dev libgtk-3-dev libgles2-mesa-dev libpixman-1-dev libtool autoconf libepoxy-dev xutils-dev python-mako`
+`sudo apt-get install libgbm-dev libsdl2-dev libgtk-3-dev libgles2-mesa-dev libpixman-1-dev libtool autoconf libepoxy-dev xutils-dev python-mako zlib1g-dev libglib2.0-dev libfdt-dev`
 
 ## QEMU setup
 ### Build virglrenderer
 
 - `git clone git://anongit.freedesktop.org/virglrenderer`
+- `cd virglrenderer`
 - `./autogen.sh`
 - `make`
 - `sudo make install`
