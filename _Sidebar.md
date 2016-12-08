@@ -1,1 +1,0 @@
-https://github.com/robherring/generic_device/wiki/
