@@ -10,5 +10,5 @@ Currently supported target platforms:
 - QEMU/KVM (x86, arm, and arm64; virtio-gpu)
 
 
-[Building](Building)
-[Running on QEMU](Running-QEMU-KVM)
+##[Building](Building)
+##[Running on QEMU](Running-QEMU-KVM)
