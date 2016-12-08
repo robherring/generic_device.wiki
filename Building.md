@@ -4,8 +4,8 @@ This guide provides instructions on building [QEMU](#qemu-build), [kernels](#ker
 ### Install dependent packages
 This is for ubuntu and assuming your machine is already setup for building the kernel and QEMU.
 
-`sudo apt-get build-dep qemu`
-`sudo apt-get install libgbm-dev libsdl2-dev libgtk-3-dev libgles2-mesa-dev libepoxy-dev python-mako libglib2.0-dev`
+- `sudo apt-get build-dep qemu`
+- `sudo apt-get install libgbm-dev libsdl2-dev libgtk-3-dev libgles2-mesa-dev libepoxy-dev python-mako libglib2.0-dev`
 
 ### Build virglrenderer
 
@@ -82,6 +82,8 @@ TODO
 Using "vendor" kernel
 
 ## Android Build
+If you are not familiar with building AOSP, start with <https://source.android.com/source/initializing.html>.
+
 The build is AOSP master plus mainline mesa and libdrm, gbm_gralloc, and modified drm_hwcomposer. 
 
 - `repo init -u https://android.googlesource.com/platform/manifest -b master`
@@ -89,10 +91,14 @@ The build is AOSP master plus mainline mesa and libdrm, gbm_gralloc, and modifie
 - `git clone https://github.com/robherring/android_manifest.git -b master local_manifests`
 - `cd ..`
 - `repo sync -j10`
-- Add libsync changes (until merged to master)
+- Add libsync changes (until merged to master):
  - `cd system/core`
  - `git fetch git://git.collabora.com/git/user/padovan/android-system-core.git && git merge FETCH_HEAD`
  - Commit changes
+ - `cd ../..`
+- Add fix for s/w rendering:
+ - `cd frameworks/native`
+ - `git fetch https://android.googlesource.com/platform/frameworks/native refs/changes/01/147401/4 && git cherry-pick FETCH_HEAD`
  - `cd ../..`
 - Configure the device using kconfig:
  - `cd device/linaro/generic`
