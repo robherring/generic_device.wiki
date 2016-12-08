@@ -1,1 +1,1 @@
-[Home](Home)
+This page has moved: [Home](Home)
