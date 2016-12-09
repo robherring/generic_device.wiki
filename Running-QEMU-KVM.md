@@ -17,61 +17,94 @@ This is the script I use:
 ```
 #!/bin/sh
 
+if [ -z "${ANDROID_PRODUCT_OUT}" ]; then
+	echo "This must be run from configured Android environment"
+	exit 1
+fi
+
+while getopts "rs" opt
+do
+	case "$opt" in
+	s)	sw_render='qemu=1';;
+	r)	use_remote_display=1;;
+	[?])	echo "syntax: `basename $0` [-rs]\n" \
+		"  -r Enable remote display (spice)\n" \
+		"  -s Use software rendering"
+		exit 1;;
+	esac
+done
+shift $((OPTIND-1))
+
+ARCH=$(echo ${TARGET_PRODUCT} | sed -e 's/linaro_\(.*\)/\1/' -e 's/_only//')
+
 QEMU_ARCH=$ARCH
+
+if [ -z "${sw_render}" ]; then
+	QEMU_DISPLAY="-device virtio-gpu-pci,virgl"
+else
+	QEMU_DISPLAY="-device VGA"
+fi
+
+if [ -n "${use_remote_display}" ]; then
+	QEMU_DISPLAY="${QEMU_DISPLAY} -spice port=5900,disable-ticketing"
+else
+	if [ -z "${sw_render}" ]; then
+		QEMU_DISPLAY="${QEMU_DISPLAY} -display gtk,gl=on"
+	else
+		QEMU_DISPLAY="${QEMU_DISPLAY} -display gtk"
+	fi
+fi
 
 case "$ARCH" in
 arm)
 	QEMU_OPTS="-cpu cortex-a15 -machine type=virt"
-	KERNEL_CMDLINE='console=ttyAMA0,38400 earlycon=pl011,0x09000000 debug nosmp drm.debug=0 rootwait androidboot.selinux=permissive'
+	KERNEL_CMDLINE='consqqqole=ttyAMA0,38400 console=ttyAMA1 earlycon=pl011,0x09000000 nosmp'
 	KERNEL=/home/rob/proj/git/linux-2.6/.build-arm/arch/arm/boot/zImage
 	;;
-arm64)
+arm64*)
 	QEMU_ARCH="aarch64"
 	QEMU_OPTS="-cpu cortex-a57 -machine type=virt"
-	KERNEL_CMDLINE='console=ttyAMA0,38400 earlycon=pl011,0x09000000 nosmp drm.debug=0 rootwait rootdelay=5 androidboot.selinux=permissive'
+	KERNEL_CMDLINE='console=ttyAMA0,38400'
 	KERNEL=/home/rob/proj/git/linux-2.6/.build-arm64/arch/arm64/boot/Image
 	;;
 x86_64)
 	KERNEL=/home/rob/proj/git/linux-2.6/.build-x86/arch/x86/boot/bzImage
-	QEMU_OPTS="-enable-kvm -smp 2"
-	KERNEL_CMDLINE='console=tty0 console=ttyS0 debug drm.debug=0 androidboot.selinux=permissive'
+	QEMU_OPTS="-enable-kvm -smp 4"
+	KERNEL_CMDLINE='console=ttyS0'
 	;;
 x86)
 	QEMU_ARCH="x86_64"
 	KERNEL=/home/rob/proj/git/linux-2.6/.build-x86/arch/x86/boot/bzImage
 	QEMU_OPTS="-enable-kvm -smp 2"
-	KERNEL_CMDLINE='console=tty0 console=ttyS0 debug  drm.debug=0 androidboot.selinux=permissive'
+	KERNEL_CMDLINE='console=ttyS0'
 	;;
 esac
 
-ANDROID_IMAGE_PATH=./out/target/product/linaro_${ARCH}
-
-if [ ! -f system_${ARCH}.raw -o ${ANDROID_IMAGE_PATH}/system.img -nt system_${ARCH}.raw ]; then
-	simg2img ${ANDROID_IMAGE_PATH}/system.img system_${ARCH}.raw
-fi
-if [ ! -f cache_${ARCH}.raw -o ${ANDROID_IMAGE_PATH}/cache.img -nt cache_${ARCH}.raw ]; then
-	simg2img ${ANDROID_IMAGE_PATH}/cache.img cache_${ARCH}.raw
-fi
-if [ ! -f userdata_${ARCH}.raw -o ${ANDROID_IMAGE_PATH}/userdata.img -nt userdata_${ARCH}.raw ]; then
-	simg2img ${ANDROID_IMAGE_PATH}/userdata.img userdata_${ARCH}.raw
+if [ ! -f system_${ARCH}.raw -o ${ANDROID_PRODUCT_OUT}/system.img -nt system_${ARCH}.raw ]; then
+	simg2img ${ANDROID_PRODUCT_OUT}/system.img system_${ARCH}.raw
 fi
 
-/home/rob/qemu/${QEMU_ARCH}-softmmu/qemu-system-${QEMU_ARCH} \
+if [ ! -f cache_${ARCH}.raw -o system_${ARCH}.raw -nt cache_${ARCH}.raw ]; then
+	rm -f cache_${ARCH}.raw userdata_${ARCH}.raw
+	mkfs.ext4 -L cache cache_${ARCH}.raw 256M
+	mkfs.ext4 -L data userdata_${ARCH}.raw 1024M
+fi
+
+qemu-system-${QEMU_ARCH} \
 	${QEMU_OPTS} \
-	-append "${KERNEL_CMDLINE}" \
+	-append "${KERNEL_CMDLINE} vt.global_cursor_default=0 androidboot.selinux=permissive debug drm.debug=0 ${sw_render}" \
 	-m 1024 \
 	-serial mon:stdio \
 	-tftp /home/rob/tftp \
 	-kernel $KERNEL \
-	-initrd ${ANDROID_IMAGE_PATH}/ramdisk.img \
+	-initrd ${ANDROID_PRODUCT_OUT}/ramdisk.img \
 	-drive index=0,if=none,id=system,file=system_${ARCH}.raw \
 	-device virtio-blk-pci,drive=system \
 	-drive index=1,if=none,id=cache,file=cache_${ARCH}.raw \
 	-device virtio-blk-pci,drive=cache \
 	-drive index=2,if=none,id=userdata,file=userdata_${ARCH}.raw \
 	-device virtio-blk-pci,drive=userdata \
-	-netdev user,id=mynet,hostfwd=tcp::5550-:5555 -device virtio-net-pci,netdev=mynet \
-	-device virtio-gpu-pci,virgl -display gtk,gl=on \
+	-netdev user,id=mynet,hostfwd=tcp::5400-:5555 -device virtio-net-pci,netdev=mynet \
 	-device virtio-mouse-pci -device virtio-keyboard-pci \
 	-drive if=none,id=stick,file=usb.img  \
 	-hda usb2.img  \
@@ -80,6 +113,7 @@ fi
 	-device sdhci-pci \
 	-d guest_errors \
 	-nodefaults \
+	${QEMU_DISPLAY} \
 	$*
 
 ```
