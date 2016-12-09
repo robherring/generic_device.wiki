@@ -103,6 +103,7 @@ The build is AOSP master plus mainline mesa and libdrm, gbm_gralloc, and modifie
 - Configure the device using kconfig:
  - `cd device/linaro/generic`
  - `make menuconfig` or `make defconfig`
+Note: For QEMU, use defconfig.
  - `make all`
  - `cd ../../..`
 - `source build/envsetup.sh`
