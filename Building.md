@@ -35,6 +35,8 @@ The Android build on QEMU/KVM works with 4.7+ mainline kernels. For 4.7, the And
 # For s/w rendering support
 CONFIG_DRM_BOCHS=y
 CONFIG_FRAMEBUFFER_CONSOLE=y
+CONFIG_SW_SYNC=y
+CONFIG_SYNC_FILE=y
 CONFIG_VT=y
 ```
 - **4.7/4.8 only**: enable additional config options:
@@ -42,8 +44,6 @@ CONFIG_VT=y
 CONFIG_DEFAULT_SECURITY_SELINUX=y
 CONFIG_DRM_VIRTIO_GPU=y
 CONFIG_SECCOMP=y
-CONFIG_SW_SYNC=y
-CONFIG_SYNC_FILE=y
 ```
 - `make all`
 
