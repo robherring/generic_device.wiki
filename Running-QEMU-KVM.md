@@ -5,14 +5,22 @@ sudo apt-get install libspice-server1 android-tools-fsutils virt-viewer
 
 From the Android build, the system.img and ramdisk.img files are needed. From the kernel build, the Image (arm64), zImage(arm32), or bzImage(x86) is needed.
 
-### Using Software Rendering
+### Hardware or Software Rendering
 
-The Android images support either h/w or s/w rendering. H/w rendering is the default. Software rendering can be enabled by passing '-device VGA' and 'qemu=1' on the kernel command line.
+The Android images support either h/w or s/w rendering. 
+
+For h/w rendering, the virgl device must be used by passing '-device virtio-gpu-pci,virgl' on the QEMU command line. 
+
+For s/w rendering, the standard VGA device must be used by passing '-device VGA' on the QEMU command line. The image defaults to h/w rendering, so 'qemu=1' must be set on the kernel command line.
 
 ### Remote Display
 QEMU supports remote display via VNC or spice, but only with software rendering. 
 
-This is the script I use:
+For viewing with spice, use the remote-viewer from the virt-viewer package:
+
+`remote-viewer spice://localhost:5900/`
+
+The follow script can be used to run QEMU and support the options above:
 
 ```
 #!/bin/sh
@@ -58,7 +66,7 @@ fi
 case "$ARCH" in
 arm)
 	QEMU_OPTS="-cpu cortex-a15 -machine type=virt"
-	KERNEL_CMDLINE='consqqqole=ttyAMA0,38400 console=ttyAMA1 earlycon=pl011,0x09000000 nosmp'
+	KERNEL_CMDLINE='console=ttyAMA0,38400 nosmp'
 	KERNEL=/home/rob/proj/git/linux-2.6/.build-arm/arch/arm/boot/zImage
 	;;
 arm64*)
@@ -106,11 +114,6 @@ qemu-system-${QEMU_ARCH} \
 	-device virtio-blk-pci,drive=userdata \
 	-netdev user,id=mynet,hostfwd=tcp::5400-:5555 -device virtio-net-pci,netdev=mynet \
 	-device virtio-mouse-pci -device virtio-keyboard-pci \
-	-drive if=none,id=stick,file=usb.img  \
-	-hda usb2.img  \
-	-device nec-usb-xhci,id=xhci                    \
-	-device usb-storage,bus=xhci.0,drive=stick \
-	-device sdhci-pci \
 	-d guest_errors \
 	-nodefaults \
 	${QEMU_DISPLAY} \
