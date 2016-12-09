@@ -17,7 +17,7 @@ This is for ubuntu and assuming your machine is already setup for building the k
 
 ### Build QEMU
 - fetch current mainline
-- Optional performance improvement: Apply the patch “target-arm: A64: fix use 12 bit page tables for AArch64 [!UPSTREAM]”
+- Optional performance improvement: Apply the patch “target-arm: A64: fix use 12 bit page tables for AArch64” <https://patches.linaro.org/patch/34539/>
 - HACK: Mouse input with GTK 3.16 and OpenGL appears to be broken. Work-around is edit configure script and force ‘gtk_gl=”no”’.
 - `./configure --target-list=aarch64-softmmu,x86_64-softmmu --enable-gtk --with-gtkabi=3.0 --enable-kvm`
 - `make`
