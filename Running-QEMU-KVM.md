@@ -1,4 +1,17 @@
 ## Running QEMU/KVM
+
+### Install necessary dependencies
+sudo apt-get install libspice-server1 android-tools-fsutils virt-viewer
+
+From the Android build, the system.img and ramdisk.img files are needed. From the kernel build, the Image (arm64), zImage(arm32), or bzImage(x86) is needed.
+
+### Using Software Rendering
+
+The Android images support either h/w or s/w rendering. H/w rendering is the default. Software rendering can be enabled by passing '-device VGA' and 'qemu=1' on the kernel command line.
+
+### Remote Display
+QEMU supports remote display via VNC or spice, but only with software rendering. 
+
 This is the script I use:
 
 ```
