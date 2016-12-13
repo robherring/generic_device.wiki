@@ -93,8 +93,7 @@ The build is AOSP master plus mainline mesa and libdrm, gbm_gralloc, and modifie
 - `repo sync -j10`
 - Add libsync changes (until merged to master):
  - `cd system/core`
- - `git fetch git://git.collabora.com/git/user/padovan/android-system-core.git && git merge FETCH_HEAD`
- - Commit changes
+ - `git fetch git://git.collabora.com/git/user/padovan/android-system-core.git && git cherry-pick FETCH_HEAD~7..FETCH_HEAD`
  - `cd ../..`
 - Add fix for s/w rendering:
  - `cd frameworks/native`
