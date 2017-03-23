@@ -91,22 +91,12 @@ The build is AOSP master plus mainline mesa and libdrm, gbm_gralloc, and modifie
 - `git clone https://github.com/robherring/android_manifest.git -b master local_manifests`
 - `cd ..`
 - `repo sync -j10`
-- Add libsync changes (until merged to master):
- - `cd system/core`
- - `git fetch git://git.collabora.com/git/user/padovan/android-system-core.git && git cherry-pick FETCH_HEAD~7..FETCH_HEAD`
- - `cd ../..`
-- Add fix for s/w rendering:
- - `cd frameworks/native`
- - `git fetch https://android.googlesource.com/platform/frameworks/native refs/changes/01/147401/4 && git cherry-pick FETCH_HEAD`
- - `cd ../..`
-- Configure the device using kconfig:
- - `cd device/linaro/generic`
- - `make menuconfig` or `make defconfig`
 Note: For QEMU, use defconfig.
  - `make all`
  - `cd ../../..`
 - `source build/envsetup.sh`
 - `lunch` Select one of linaro_*-userdebug targets
 - [Freedreno only] Copy Adreno firmware files a300_pfp.fw and a300_pm4.fw to device/linaro/generic
+- To change the device configuration, run "target_config" and the device menuconfig will be brought up.
 - `make -j8`
 - Take a long break.
