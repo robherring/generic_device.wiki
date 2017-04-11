@@ -91,9 +91,6 @@ The build is AOSP master plus mainline mesa and libdrm, gbm_gralloc, and modifie
 - `git clone https://github.com/robherring/android_manifest.git -b master local_manifests`
 - `cd ..`
 - `repo sync -j10`
-Note: For QEMU, use defconfig.
- - `make all`
- - `cd ../../..`
 - `source build/envsetup.sh`
 - `lunch` Select one of linaro_*-userdebug targets
 - [Freedreno only] Copy Adreno firmware files a300_pfp.fw and a300_pm4.fw to device/linaro/generic
