@@ -96,6 +96,6 @@ The build is AOSP master plus mainline mesa and libdrm, gbm_gralloc, and modifie
 - `source build/envsetup.sh`
 - `lunch` Select one of linaro_*-userdebug targets
 - [Freedreno only] Copy Adreno firmware files a300_pfp.fw and a300_pm4.fw to device/linaro/generic
-- To change the device configuration, run "target_config" and the device menuconfig will be brought up.
+- To change the device configuration, run "target menuconfig" and the device menuconfig will be brought up.
 - `make -j8`
 - Take a long break.
