@@ -89,9 +89,7 @@ If you are not familiar with building AOSP, start with <https://source.android.c
 The build is AOSP master plus mainline mesa and libdrm, gbm_gralloc, and modified drm_hwcomposer. 
 
 - `repo init -u https://android.googlesource.com/platform/manifest -b master`
-- `cd .repo`
-- `git clone https://github.com/robherring/android_manifest.git -b master local_manifests`
-- `cd ..`
+- `git clone https://github.com/robherring/android_manifest.git -b master .repo/local_manifests`
 - `repo sync -j10`
 - `source build/envsetup.sh`
 - `lunch` Select one of linaro_*-userdebug targets
