@@ -58,7 +58,7 @@ CONFIG_SW_SYNC=y
 CONFIG_SYNC_FILE=y
 # CONFIG_ANDROID_LOW_MEMORY_KILLER is not set
 ```
-- Fix-up the dts file:
+- Fix-up the dts file (No longer needed with current board firmware):
 ```
 diff --git a/arch/arm64/boot/dts/qcom/apq8016-sbc.dts b/arch/arm64/boot/dts/qcom/apq8016-sbc.dts
 index 825f489..74862e5 100644
@@ -75,7 +75,7 @@ index 825f489..74862e5 100644
 
 - `make ARCH=arm64 all`
 - `cat $KBUILD_OUTPUT/arch/arm64/boot/Image.gz $KBUILD_OUTPUT/arch/arm64/boot/dts/qcom/apq8016-sbc.dtb > Image.gz-dtb`
-- `mkbootimg --kernel Image.gz-dtb --ramdisk $PATH_TO_ANDROID/out/target/product/linaro_arm64/ramdisk.img --output boot-db410c.img --pagesize 2048 --base 0x80000000 --cmdline 'androidboot.selinux=permissive firmware_class.path=/system/vendor/firmware/'`
+- `mkbootimg --kernel Image.gz-dtb --ramdisk $PATH_TO_ANDROID/out/target/product/linaro_arm64/ramdisk.img --output boot-db410c.img --pagesize 2048 --base 0x80000000 --cmdline 'androidboot.selinux=permissive firmware_class.path=/vendor/firmware/'`
 - `sudo fastboot flash boot boot-db410c.img`
 - Boot DB410c in fastboot mode by pressing RST or Vol+ button
 
@@ -92,8 +92,10 @@ The build is AOSP master plus mainline mesa and libdrm, gbm_gralloc, and modifie
 - `git clone https://github.com/robherring/android_manifest.git -b master .repo/local_manifests`
 - `repo sync -j10`
 - `source build/envsetup.sh`
-- `lunch` Select one of linaro_*-userdebug targets
-- [Freedreno only] Copy Adreno firmware files a300_pfp.fw and a300_pm4.fw to device/linaro/generic
-- To change the device configuration, run "target menuconfig" and the device menuconfig will be brought up.
+- `lunch` Select one of the linaro_*-userdebug or db410c-userdebug targets
 - `make -j8`
 - Take a long break.
+
+The build can be reconfigured depending on your needs or specific board requirements. 
+
+- To change the device configuration, run "target menuconfig" from the top level of the AOSP tree and the device menuconfig will be brought up.
